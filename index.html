@@ -154,6 +154,22 @@ select,input[type=time],input[type=number],input[type=date]{color-scheme:light}
 .day-card.open{cursor:default}
 .day-open{margin:0 0 10px}
 .day-open:disabled{opacity:.7;cursor:default}
+/* Лицевые стороны колоды */
+.front{--card-accent:#673b54;--card-wash:#ecd2c3;background:radial-gradient(ellipse at 50% 40%,#fff5e3 0%,#f7e5cd 64%,#ebcfab 100%);color:var(--card-accent);padding:.73em .58em .65em;isolation:isolate}
+.front:after{inset:.23em;border:.065em solid currentColor;border-radius:.43em;box-shadow:inset 0 0 0 .11em #f7e5cd,inset 0 0 0 .15em currentColor}
+.front .num{display:grid;place-items:center;min-width:2.1em;min-height:1.55em;padding:0 .22em;border:1px solid currentColor;border-radius:20px;font:700 .65em/1 var(--serif);letter-spacing:.07em}
+.front .art{position:relative;width:89%;min-height:0;margin:.12em 0;overflow:visible}
+.front .card-halo{fill:var(--card-wash);stroke:currentColor;stroke-width:.7;opacity:.72}
+.front .card-frame{stroke:currentColor;stroke-width:.7;opacity:.48;stroke-dasharray:1.3 2.8}
+.front .card-emblem *{stroke:currentColor}
+.front .card-emblem .o{fill:#d09965}.front .card-emblem .r{fill:#a65a68}.front .card-emblem .k{fill:currentColor}.front .card-emblem .g{stroke:#59726b}.front .card-emblem .n{stroke:none}
+.front .nm{width:100%;min-height:2.65em;justify-content:center;border-top:1px solid currentColor;padding:.26em .12em 0;font:700 .56em/1.12 var(--sans);letter-spacing:.025em;overflow-wrap:anywhere}
+.suit-0 .front{--card-accent:#873e38;--card-wash:#eec6a6}
+.suit-1 .front{--card-accent:#63527b;--card-wash:#ddd1e7}
+.suit-2 .front{--card-accent:#405b72;--card-wash:#c8dce2}
+.suit-3 .front{--card-accent:#51664a;--card-wash:#d6dec1}
+.t2 .front{box-shadow:0 0 0 2px #a0a9b8,0 6px 16px #3e173036}
+.t3 .front{box-shadow:0 0 0 2px #aa743b,0 5px 16px #986d444d}
 </style>
 </head>
 <body>
@@ -270,10 +286,17 @@ function mArt(k){
   const top=[star(50,26,9,3.5,4),`<path class="r" d="M41 16H59V28L50 37L41 28Z"/>`,`<path class="o" d="M37 34V20l6.500 7 6.500-10 6.500 10 6.500-7v14z"/>`.replace(/\.500/g,".5"),
     `<path class="o" d="M33 36V19l8.500 8 8.500-12 8.500 12 8.500-8v17z"/><path d="M50 6v7M46.500 9.500h7"/>`.replace(/\.500/g,".5")][r-11];
   return top+suitSym(su,50,78,2.5)}
+function faceArt(symbol){
+  return `<svg class="art" viewBox="0 0 100 120" aria-hidden="true">
+    <path class="card-halo" d="M12 109V53a38 38 0 0 1 76 0v56Z"/>
+    <path class="card-frame" d="M7 114V53a43 43 0 0 1 86 0v61Z"/>
+    <g class="card-emblem">${symbol}</g>
+  </svg>`;
+}
 function mCardHTML(k,cls,open){
-  return `<div class="flip ${cls||""} ${open?"open":""}" data-m="${k}"><div class="flip-in">
+  return `<div class="flip ${cls||""} ${open?"open":""}" data-m="${k}"><div class="flip-in suit-${Math.floor(k/14)}">
     <div class="face back">${BACK}</div>
-    <div class="face front"><span class="num">${MROMAN[k%14]}</span><svg class="art" viewBox="0 0 100 120">${mArt(k)}</svg><span class="nm">${mName(k)}</span></div></div></div>`;
+    <div class="face front"><span class="num">${MROMAN[k%14]}</span>${faceArt(mArt(k))}<span class="nm">${mName(k)}</span></div></div></div>`;
 }
 function drawM(n){const a=[...MN.keys()];for(let i=a.length-1;i>0;i--){const r=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[r]]=[a[r],a[i]]}return a.slice(0,n)}
 const dayMinorOf=(id,date)=>hash(id+"|m|"+date)%MN.length;
@@ -365,7 +388,7 @@ function birthCard(bd){let n=digits(bd);while(n>22)n=digits(n);return n===22?0:n
 function cardHTML(i,cls,open){
   return `<div class="flip ${cls||""} ${open?"open":""}" data-card="${i}"><div class="flip-in">
     <div class="face back">${BACK}</div>
-    <div class="face front"><span class="num">${ROMAN[i]}</span><svg class="art" viewBox="0 0 100 120">${G[i]}</svg><span class="nm">${C[i][0]}</span></div></div></div>`;
+    <div class="face front"><span class="num">${ROMAN[i]}</span>${faceArt(G[i])}<span class="nm">${C[i][0]}</span></div></div></div>`;
 }
 function sparks(el){
   for(let k=0;k<16;k++){const s=document.createElement("i");s.className="spark";const a=Math.PI*2*k/16,r=130+Math.random()*60;
