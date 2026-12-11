@@ -124,16 +124,46 @@ input[type=date]{width:100%;padding:13px;border-radius:12px;border:1px solid var
 .yn{font:600 40px var(--serif);color:var(--ochre);margin:6px 0 0}
 button:focus-visible,.opt:focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.flip-in{transition:none}.spark{display:none}.flip.wait .back{animation:none}}
+/* Светлая тема */
+:root{color-scheme:light;--night:#fbf0e2;--night2:#fff8ef;--line:#dfcdbf;--paper:#f0dfd0;--ink:#271b24;--ochre:#6a3755;--text:#35152c;--mute:#6c555f;--primary:#401532}
+html,body{font-family:var(--sans);background:var(--night)}
+#app{padding:18px 20px calc(88px + env(safe-area-inset-bottom))}
+h1{font-size:clamp(32px,8vw,46px);margin:12px 0 16px}
+h2{font-size:24px}
+.keys,.foot{color:var(--mute)}
+select,input[type=time],input[type=number],input[type=date]{color-scheme:light}
+.btn{background:var(--primary);color:var(--night2);border-radius:16px;min-height:48px}
+.btn.gold{background:var(--primary)}
+.btn.ghost{color:var(--text);background:var(--night2)}
+.tabs{background:var(--night);padding-inline:max(6px,calc((100vw - 520px)/2))}
+.tabs button{position:relative;min-width:0;padding:9px 0 13px;font-size:clamp(10px,2.7vw,12px);white-space:normal}
+.tabs button.on{color:var(--primary);font-weight:700}
+.tabs button.on::after{content:"";position:absolute;bottom:5px;width:20px;height:2px;left:calc(50% - 10px);background:currentColor;border-radius:2px}
+.modal{background:rgba(48,20,39,.52)}
+.sheet{max-height:calc(100% - 20px);overflow:auto}
+.face{box-shadow:0 6px 16px rgba(62,23,48,.21)}
+.back{background:#5b2c47 url("arkan-card-back.webp") center/cover no-repeat;border:0}
+.back::after,.back svg{display:none}
+.flip.wait .back{animation:none}
+.day-header{display:flex;align-items:center;justify-content:space-between;font:750 22px var(--sans)}
+.day-profile{display:grid;place-items:center;width:44px;height:44px;border:1px solid currentColor;border-radius:50%;background:none;color:var(--primary);cursor:pointer}
+.day-profile svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.day-title{text-align:center;font-size:clamp(36px,10.6vw,58px);letter-spacing:-.025em;margin:12px 0 8px}
+.day-date{gap:10px;font-size:12px;margin:6px 0 0}
+.day-card{width:min(72%,280px,calc(max(215px,100vh - 255px) * .667));width:min(72%,280px,calc(max(215px,100svh - 255px) * .667));height:auto;aspect-ratio:2/3;margin:10px auto 16px;font-size:clamp(16px,5vw,25px)}
+.day-card.open{cursor:default}
+.day-open{margin:0 0 10px}
+.day-open:disabled{opacity:.7;cursor:default}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div class="tabs" id="tabs">
-  <button data-v="day"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>День</button>
+  <button data-v="day"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/><circle cx="12" cy="15" r="1"/></svg>Сегодня</button>
   <button data-v="spreads"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="8" height="13" rx="1.5" transform="rotate(-10 7 12)"/><rect x="13" y="6" width="8" height="13" rx="1.5" transform="rotate(10 17 12)"/></svg>Расклады</button>
   <button data-v="stars"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.4l6-.8z"/></svg>Звёзды</button>
   <button data-v="deck"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="6" height="8" rx="1"/><rect x="14" y="3" width="6" height="8" rx="1"/><rect x="4" y="13" width="6" height="8" rx="1"/><rect x="14" y="13" width="6" height="8" rx="1"/></svg>Коллекция</button>
-  <button data-v="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Мой путь</button>
+  <button data-v="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Профиль</button>
 </div>
 <script>
 // ---------- колода: Старшие арканы ----------
@@ -346,12 +376,20 @@ function sec(label,body,title){return `<div class="sec"><div class="lb">${label}
 // ---------- «День» ----------
 function renderDay(){
   const i=dayCard(), seen=S.seen===today(), m=moon();
-  app.innerHTML=`<div class="top"><b>${longDate()}</b><span>${m[0]}</span></div>
-    ${cardHTML(i,(seen?"":"wait")+(dayRev()?" rev":""),seen)}
-    <div id="dayText">${seen?dayText(i):`<p class="c mute it">Подумайте о предстоящем дне и нажмите на карту</p>`}</div>`;
-  if(!seen)app.querySelector(".flip").onclick=function(){
-    if(this.classList.contains("open"))return;
-    this.classList.remove("wait");this.classList.add("open");haptic("heavy");sparks(this);goal("card_open");
+  app.innerHTML=`<header class="day-header"><span>Аркан</span>
+      <button type="button" class="day-profile" id="dayProfile" aria-label="Профиль"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button>
+    </header>
+    <h1 class="day-title">Карта дня</h1>
+    <div class="top day-date"><b>${longDate()}</b><span>${m[0]}</span></div>
+    ${cardHTML(i,"day-card"+(seen?"":" wait")+(dayRev()?" rev":""),seen)}
+    <div id="dayText">${seen?dayText(i):`<button type="button" class="btn day-open" id="dayOpen">Открыть карту</button>`}</div>`;
+  $("dayProfile").onclick=()=>go("me");
+  if(seen){bindDay(i);return}
+  const card=app.querySelector(".day-card"), open=$("dayOpen"), result=$("dayText");
+  function reveal(){
+    if(card.classList.contains("open"))return;
+    open.disabled=true;
+    card.classList.remove("wait");card.classList.add("open");haptic("heavy");sparks(card);goal("card_open");
     const y=today(new Date(Date.now()-864e5));
     S.st=S.ld===y?(S.st||0)+1:1;S.ld=today();S.seen=today();
     const rev=dayRev();
@@ -364,8 +402,9 @@ function renderDay(){
     if(rw){S.rw=(S.rw||[]).concat(rw[0]);S.cr=(S.cr||0)+rw[1];
       setTimeout(()=>toast(`${S.st} ${plural(S.st,"день","дня","дней")} подряд. В подарок — ${rw[1]} ${plural(rw[1],"расклад","расклада","раскладов")}`),4600)}
     save();
-    setTimeout(()=>{$("dayText").innerHTML=dayText(i);bindDay(i)},700);
-  };else bindDay(i);
+    setTimeout(()=>{if(!result.isConnected)return;result.innerHTML=dayText(i);bindDay(i)},700);
+  }
+  card.onclick=open.onclick=reveal;
 }
 // Вторая карта дня — младший аркан: подсказка по повседневным делам
 function minorDay(){
@@ -447,7 +486,7 @@ function runSpread(k){
     let txt=c[pos[x][1]];
     if(k==="week")txt=txt.replace(/Сегодня/g,"В этот день").replace(/сегодня/g,"в этот день");
     setTimeout(()=>{$("out").insertAdjacentHTML("beforeend",sec(pos[x][0],txt,c[0]));
-      if(x===n-1)$("out").insertAdjacentHTML("beforeend",`<p class="small mute" style="margin-top:12px">Расклад сохранён в разделе «Мой путь».</p>`)},650);
+      if(x===n-1)$("out").insertAdjacentHTML("beforeend",`<p class="small mute" style="margin-top:12px">Расклад сохранён в разделе «Профиль».</p>`)},650);
   });
 }
 function runYN(){
@@ -573,7 +612,7 @@ function renderDeck(){
     <p class="small mute">Перевёрнутых версий найдено ${S.v.filter(Boolean).length} из ${C.length}: они приходят только картой дня. За 11 — два расклада в подарок.</p>
     <div class="deck">${C.map((c,i)=>{const k=S.c[i]||0, tier=k>=7?"t3":k>=3?"t2":"";
       return `<div data-i="${i}">${k?cardHTML(i,"sm static "+tier,true):cardHTML(i,"sm dim",false)}<div class="lbl">${k?(i===mine?"ваш аркан, ":"")+"×"+k+(S.v[i]?", есть перевёрнутая":""):c[0]}</div></div>`}).join("")}</div>
-    <p class="foot">Карта, выпавшая 3 раза, получает серебряную рамку, 7 раз — золотую. За полностью собранную стихию даётся звание в разделе «Мой путь».</p>`;
+    <p class="foot">Карта, выпавшая 3 раза, получает серебряную рамку, 7 раз — золотую. За полностью собранную стихию даётся звание в разделе «Профиль».</p>`;
   bindSeg();
   app.querySelectorAll(".deck>div").forEach(d=>d.onclick=()=>renderCard(+d.dataset.i));
 }
@@ -593,7 +632,7 @@ function renderCard(i,from){
   window.scrollTo(0,0);
 }
 
-// ---------- «Мой путь» ----------
+// ---------- «Профиль» ----------
 function renderMe(){
   const T={d:"Карта дня",yn:"Да или нет",time:"Три карты",love:"Отношения",work:"Работа и деньги",choice:"Выбор",week:"Неделя",minor:"Младшие арканы"};
   const rated=Object.values(S.rt||{}), hit=rated.length>=3?Math.round(rated.reduce((a,b)=>a+b,0)/(rated.length*2)*100)+"%":"—";
@@ -608,7 +647,7 @@ function renderMe(){
   else birth=`<p class="mute">Карту рождения считают по дате: она показывает главные темы вашей жизни. Дата хранится только в вашем Telegram.</p>
       <input type="date" id="bd" max="${today()}" min="1920-01-01"><button class="btn" id="bdSave">Узнать карту рождения</button>`;
   const access=isPro()?`Безлимит на расклады до ${fmtDate(today(new Date(S.pro)))}.`:S.cr>0?`В запасе ${S.cr} ${plural(S.cr,"расклад","расклада","раскладов")}.`:"Платных раскладов в запасе нет.";
-  app.innerHTML=`<h1>Мой путь</h1>
+  app.innerHTML=`<h1>Профиль</h1>
     <div class="stats"><div><b>${S.st||0}</b><span>${plural(S.st||0,"день","дня","дней")} подряд</span></div><div><b>${S.h.length}</b><span>${plural(S.h.length,"запись","записи","записей")} в дневнике</span></div><div><b>${hit}</b><span>совпадений с днём</span></div></div>
     ${top&&top[1]>1?`<p class="small mute">Чаще всего вам выпадает ${C[top[0]][0]} — ${top[1]} ${plural(top[1],"раз","раза","раз")}.</p>`:""}
     ${rated.length<3?`<p class="small mute">Процент совпадений появится после трёх вечерних отметок.</p>`:""}
@@ -962,7 +1001,7 @@ function go(v){view=v;hit(v);backBtn(null);document.querySelectorAll(".tabs butt
   ({day:renderDay,spreads:renderSpreads,stars:renderStars,deck:renderDeck,me:renderMe})[v]();window.scrollTo(0,0)}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 if(YM&&uid)try{ym(YM,"setUserID",String(hash("u"+uid)))}catch(e){}  // обезличенная отметка, чтобы считать возвраты
-if(inTg){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor("#0f1219");tg.setBackgroundColor&&tg.setBackgroundColor("#0f1219")}catch(e){}}
+if(inTg){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor("#fbf0e2");tg.setBackgroundColor&&tg.setBackgroundColor("#fbf0e2")}catch(e){}}
 if(inTg&&tg.BackButton)try{tg.BackButton.onClick(()=>go(backTo))}catch(e){}
 if(!inTg&&!LOCAL){
   // Страница открыта в обычном браузере: приложение работает только внутри Telegram
