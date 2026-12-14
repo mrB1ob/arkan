@@ -56,8 +56,16 @@ p{margin:0 0 10px}
 .pair .bg{stroke:var(--line);stroke-width:4}.pair .fg{stroke:var(--ochre);stroke-width:4}
 .row .ch{color:var(--mute);font:20px var(--sans)}
 .row:last-of-type{border-bottom:1px solid var(--line)}
-.spark{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;background:var(--ochre);transform:rotate(45deg);opacity:0;pointer-events:none;animation:spark .9s ease-out forwards}
-@keyframes spark{0%{opacity:1;transform:translate(0,0) rotate(45deg) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(225deg) scale(.2)}}
+.spark{position:absolute;pointer-events:none;width:var(--size);height:var(--size);border-radius:50%;background:#ffefac;box-shadow:0 0 3px #ab5a08,0 0 8px #f4af31;opacity:0;animation:dust 920ms ease-out var(--delay)}
+.spark.star{background:linear-gradient(#c17a21,#fff7bd 48%,#be6912);clip-path:polygon(50% 0,61% 38%,91% 50%,61% 60%,50% 100%,39% 60%,9% 50%,39% 38%)}
+@keyframes dust{0%{opacity:0;transform:scale(.3)}24%{opacity:1}55%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(90deg) scale(.42)}}
+@media(prefers-reduced-motion:no-preference){
+  .day-card .flip-in{transition:transform 1.05s cubic-bezier(.42,.04,.2,1)}
+  .day-card.revealing::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:36%;background:radial-gradient(ellipse,#fffce2 5%,#ffda78 60%,#ffbf43);filter:blur(19px);animation:halo 1.35s both}
+  @keyframes halo{0%,100%{opacity:0;transform:scale(.94)}32%{opacity:.92;transform:scale(1.04)}68%{opacity:.48;transform:scale(1.08)}}
+  #dayText.arrived{animation:appear .38s ease-out}
+  @keyframes appear{from{opacity:0;transform:translateY(8px)}}
+}
 /* ---------- текст расклада ---------- */
 .sec{border-top:1px solid var(--line);padding:14px 0 4px}
 .sec .lb{font:italic 15px var(--serif);color:var(--ochre);margin-bottom:2px}
@@ -163,6 +171,15 @@ select,input[type=time],input[type=number],input[type=date]{color-scheme:light}
 .front .card-frame{stroke:currentColor;stroke-width:.7;opacity:.48;stroke-dasharray:1.3 2.8}
 .front .card-emblem *{stroke:currentColor}
 .front .card-emblem .o{fill:#d09965}.front .card-emblem .r{fill:#a65a68}.front .card-emblem .k{fill:currentColor}.front .card-emblem .g{stroke:#59726b}.front .card-emblem .n{stroke:none}
+.front .card-scene .sky-night{fill:#725974;stroke:none}
+.front .card-scene .sky-violet{fill:#a1859d;stroke:none}
+.front .card-scene .sky-dawn{fill:#ecb985;stroke:none}
+.front .card-scene .ivory{fill:#ffedca}
+.front .card-scene .light-ink{stroke:#ffedca}
+.front .card-scene .terrain{fill:#a17b91}
+.front .card-scene .water{fill:#94aba6}
+.front .card-scene .warm-earth{fill:#ca805e}
+.front .card-scene .engrave{stroke-width:.85}
 .front .nm{width:100%;min-height:2.65em;justify-content:center;border-top:1px solid currentColor;padding:.26em .12em 0;font:700 .56em/1.12 var(--sans);letter-spacing:.025em;overflow-wrap:anywhere}
 .suit-0 .front{--card-accent:#873e38;--card-wash:#eec6a6}
 .suit-1 .front{--card-accent:#63527b;--card-wash:#ddd1e7}
@@ -170,7 +187,58 @@ select,input[type=time],input[type=number],input[type=date]{color-scheme:light}
 .suit-3 .front{--card-accent:#51664a;--card-wash:#d6dec1}
 .t2 .front{box-shadow:0 0 0 2px #a0a9b8,0 6px 16px #3e173036}
 .t3 .front{box-shadow:0 0 0 2px #aa743b,0 5px 16px #986d444d}
+.journal textarea{display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:12px;line-height:1.45;font-family:inherit;font-size:16px;color:var(--text);background:var(--night);resize:vertical}
+.weekNav,.weekGrid,.prizes{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.weekNav button,.weekGrid button,.prizes span{background:var(--night);color:var(--ochre);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:6px 0;font:inherit;text-align:center}
+.weekNav button{width:44px;font-size:22px}
+.weekGrid button,.prizes span{flex:1;font-size:15px}
+.weekGrid small,.prizes small{display:block;font-size:12px;margin:3px 0}
+.weekGrid .picked,.prizes .earned{background:var(--primary);color:var(--night2)}
+.weekGrid button:disabled,.weekNav button:disabled{opacity:.45}
+/* Аркан · небесная сфера */
+:root{--primary:#50203e;--line:#e4cfc1;--night2:#fffbf5;--brass:#ad7844}
+body{background:radial-gradient(ellipse at 50% 32%,#fffaf1 5%,transparent 73%),linear-gradient(155deg,#faeadf,#fcf3e7 56%,#f4dfd6);background-attachment:fixed;min-height:100svh}
+h1,h2{color:var(--primary);letter-spacing:-.025em}
+.day-header>span{display:flex;align-items:center;gap:9px;font:600 19px var(--serif);text-transform:uppercase;letter-spacing:.14em}
+.day-header>span svg{width:30px;color:#946032}
+.day-profile{background:#fffcf680;border-color:#cfad94}
+.day-title{font-weight:500;line-height:1.13;margin:10px 0}
+.day-date{justify-content:center;align-items:center;flex-wrap:wrap;gap:5px 10px;font-size:13px}
+.day-date::before{content:"";order:1;width:5px;height:5px;background:var(--brass);transform:rotate(45deg)}
+.day-date span{order:2}
+.sky-frame{position:relative;display:grid;place-items:center;margin:clamp(14px,3.8svh,38px) auto}
+.sky-frame>svg{position:absolute;width:110%;height:100%;pointer-events:none;color:var(--brass)}
+.sky-frame .day-card{margin:0;width:min(66%,270px,calc(max(192px,100svh - 345px - env(safe-area-inset-bottom)) * .6667))}
+.day-card .face{box-shadow:0 15px 25px -9px #50203e60,0 3px 6px #50203e20}
+.btn:not(.ghost){background:linear-gradient(110deg,#632c4e,#431833);box-shadow:0 6px 14px -6px #56223e66,inset 0 1px #ffffff30;color:#fff7e9}
+.day-open::before,.day-open::after{content:"✦";color:#efd1a0;font-size:14px;margin:0 14px}
+.btn.ghost{border:1px solid #d6baab}
+.tabs{background:#fffaf3f7;box-shadow:0 -4px 24px #58264009}
+.tabs button.on::after{bottom:auto;top:0;width:36px;left:calc(50% - 18px);background:#a76f45}
+.tabs button.on svg{fill:#f3dfd1}
+.opt,.stats,#weekJournal,.journal{border:1px solid #e8d6c6;background:#fffbf5c9;border-radius:18px;padding:15px 13px;margin:12px 0;box-shadow:0 4px 12px #64352406}
+.opt{gap:10px}
+.opt .n{border:1px solid #d4ae85;border-radius:18px;line-height:45px;flex-shrink:0;font-size:22px;background:#faeddd}
+.opt .d span{font-size:14px;margin-top:3px}
+.opt .pr{color:var(--primary);font-weight:600}
+.stats{padding:5px 0}
+.seg button.on,.prizes .earned{background:var(--primary);color:var(--night2)}
+#weekJournal .journal{border:none;background:none;box-shadow:none;padding:0}
+.weekNav{margin-bottom:13px}
+.weekGrid{margin:14px 0}
+.journal textarea{margin:9px 0 3px;background:#fffdf9}
+.journal small{font-size:13px}
+.hist{padding:14px 0}
+.hist small{margin-bottom:4px}
+:focus-visible{outline:2px solid #985632;outline-offset:2px}
+@media(max-width:360px){#app{padding-inline:13px}.opt{padding:12px 9px;gap:7px}.opt .pr{font-size:12px}.day-date{font-size:12px}}
+@media(max-height:700px){.day-title{margin:3px 0;font-size:34px}.sky-frame{margin:14px auto}#app{padding-top:10px}}
+.sky-frame>svg{max-width:100vw}
+@media(min-height:760px){.sky-frame{margin:5svh auto}.sky-frame .day-card{width:min(72%,280px,calc((100svh - 365px - env(safe-area-inset-bottom)) * .6667))}}
+@media(max-width:365px){.deck .flip.sm{font-size:7.9px}.deck .flip.xs{font-size:6.1px}.deck>div{min-width:0}.deck .lbl{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.flip-in{transition:none}}
 </style>
+<link rel="stylesheet" href="styles-extra.css">
 </head>
 <body>
 <div id="app"></div>
@@ -181,6 +249,7 @@ select,input[type=time],input[type=number],input[type=date]{color-scheme:light}
   <button data-v="deck"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="6" height="8" rx="1"/><rect x="14" y="3" width="6" height="8" rx="1"/><rect x="4" y="13" width="6" height="8" rx="1"/><rect x="14" y="13" width="6" height="8" rx="1"/></svg>Коллекция</button>
   <button data-v="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Профиль</button>
 </div>
+<script src="features.js"></script>
 <script>
 // ---------- колода: Старшие арканы ----------
 // [0 название, 1 символ, 2 ключевые слова, 3 день, 4 прошлое, 5 будущее, 6 любовь, 7 совет, 8 да/нет, 9 сейчас, 10 работа]
@@ -227,6 +296,7 @@ const ASK=["Что бы вы начали, если бы не боялись в�
 const MOON=[["Новолуние","время задумывать новое и начинать без шума"],["Растущий серп","пора делать первые шаги"],["Первая четверть","время решений и действий"],["Растущая луна","сил прибавляется — доводите начатое"],["Полнолуние","чувства на пике, не рубите с плеча"],["Убывающая луна","время делиться и благодарить"],["Последняя четверть","отпускайте лишнее"],["Убывающий серп","отдых и подведение итогов"]];
 const NUM=["","начинания и самостоятельность","сотрудничество и терпение","общение и творчество","порядок и труд","перемены и свобода","забота и дом","размышления и учёба","деньги и влияние","завершения и щедрость"];
 const SPREADS={
+  month:{name:"Мой месяц",desc:"Четыре недели текущего месяца и совет. Повторный просмотр бесплатный",pos:[["Первая неделя",3],["Вторая неделя",7],["Третья неделя",3],["Четвёртая неделя",7],["Совет месяца",5]]},
   time:{name:"Три карты",desc:"Прошлое, настоящее и будущее вашего вопроса",pos:[["Прошлое",4],["Настоящее",9],["Будущее",5]]},
   love:{name:"Отношения",desc:"Что между вами сейчас, к чему всё идёт и совет",pos:[["Отношения сейчас",6],["К чему всё идёт",5],["Совет",7]]},
   work:{name:"Работа и деньги",desc:"Дела сейчас, к чему всё идёт и совет",pos:[["Дела сейчас",10],["К чему всё идёт",5],["Совет",7]]},
@@ -246,7 +316,17 @@ const wave=y=>`<path class="g" d="M14 ${y}q9-7 18 0t18 0t18 0t18 0"/>`;
 const G=[
  `<circle class="o" cx="22" cy="24" r="8"/>${rays(22,24,11,15,8)}<path d="M8 104H60L74 116"/><circle cx="46" cy="46" r="6"/><path d="M46 52L44 78M44 78L34 102M44 78L56 100M45 60L58 64"/><line x1="30" y1="74" x2="66" y2="34"/><circle class="r" cx="69" cy="30" r="8"/><path class="k" d="M66 96l8-6 2 8z"/>`,
  `${inf(50,28)}<line x1="50" y1="42" x2="50" y2="92"/>${star(50,42,6,2.5,4)}${star(50,92,6,2.5,4)}<path d="M18 102H82"/><circle class="o" cx="28" cy="94" r="6"/><path class="r" d="M66 88h12l-2 12h-8z"/>`,
- `<rect x="20" y="30" width="10" height="72"/><rect x="70" y="30" width="10" height="72"/><path d="M16 30h18M66 30h18M16 102h18M66 102h18"/><path class="o" d="M56 46A20 20 0 1 0 56 82A24 24 0 0 1 56 46Z"/>`,
+ `<g class="card-scene">
+   <path class="sky-violet" d="M15 106V54a35 35 0 0 1 70 0v52Z"/>
+   <path class="sky-night" d="M30 101V53a20 20 0 0 1 40 0v48Z"/>
+   <path class="ivory engrave" d="M54 43a12 12 0 1 0 4 20 14 14 0 0 1-4-20Z"/>
+   <path class="light-ink engrave" d="M42 43v6m-3-3h6m17 6v5m-2.5-2.5h5"/>
+   <path class="ivory" d="M19 54h10v45H19ZM71 54h10v45H71Z"/>
+   <path class="engrave" d="M17 53h14m-14 46h14m38-46h14m-14 46h14M23 58v37m52-37v37"/>
+   <path class="r" d="M33 97V82c0-6 7-6 17 1 10-7 17-7 17-1v15c-6-3-12-2-17 2-5-4-11-5-17-2Z"/>
+   <path class="light-ink engrave" d="M50 85v10m-13-10c4-.5 7 1 10 3m6 0c3-2 6-3.5 10-3"/>
+   <path class="engrave" d="M17 105h66m-59 3h52"/>
+ </g>`,
  `<circle cx="50" cy="52" r="17"/><path d="M50 69V102M37 87H63"/><path class="r" d="M50 60c-9-7-6-15 0-10c6-5 9 3 0 10z"/>${[-24,-12,0,12,24].map(x=>star(50+x,20+Math.abs(x)/3,4,1.6,5)).join("")}`,
  `<path class="o" d="M24 70V40l13 14 13-22 13 22 13-14v30z"/><rect x="24" y="70" width="52" height="9"/><circle class="r" cx="50" cy="98" r="8"/><path d="M50 82v8M45 86h10"/>`,
  `<path d="M50 20V104M40 36H60M34 50H66M28 64H72"/><circle class="o" cx="32" cy="90" r="6"/><circle class="o" cx="68" cy="90" r="6"/>`,
@@ -262,8 +342,24 @@ const G=[
  `<path class="r" d="M34 42H66L50 74Z"/><path d="M34 42Q24 34 28 16M66 42Q76 34 72 16"/><circle class="k" cx="44" cy="50" r="2"/><circle class="k" cx="56" cy="50" r="2"/><ellipse cx="32" cy="96" rx="9" ry="6"/><ellipse cx="50" cy="96" rx="9" ry="6"/><ellipse cx="68" cy="96" rx="9" ry="6"/><path d="M50 74V90"/>`,
  `<path d="M36 106L40 46H60L64 106Z"/><path class="o" d="M36 46V34h7v6h5v-6h7v6h5v-6h4v12z"/><rect class="k" x="47" y="58" width="6" height="10"/><rect class="k" x="47" y="82" width="6" height="10"/><path class="r" d="M86 8L68 32h8L64 52l22-26h-8z"/><circle class="k" cx="24" cy="72" r="2"/><circle class="k" cx="78" cy="80" r="2"/>`,
  `${star(50,44,24,8,8)}${[[20,20],[80,20],[14,54],[86,54],[28,80],[72,80],[50,86]].map(p=>star(p[0],p[1],5,2,4,"k")).join("")}${wave(106)}`,
- `<path class="o" d="M60 20A29 29 0 1 0 60 72A36 36 0 0 1 60 20Z"/><path d="M76 38v6M84 52v6M74 64v6"/><path d="M16 100V84h10v16M74 100V84h10v16"/>${wave(108)}`,
- `<circle class="o" cx="50" cy="60" r="17"/>${rays(50,60,22,35,12)}${rays(50,60,22,28,12,Math.PI/12)}`,
+ `<g class="card-scene">
+   <path class="sky-night" d="M15 106V54a35 35 0 0 1 70 0v52Z"/>
+   <path class="ivory" d="M56 30a16 16 0 1 0 10 25c-12 5-23-14-10-25Z"/>
+   <path class="light-ink engrave" d="M30 41v6m-3-3h6m33-5v6m-3-3h6m5 13v6m-3-3h6m-49-3v4m-2-2h4"/>
+   <path class="terrain" d="M15 83l13-10 10 8 12-10 13 9 10-6 12 8v24H15Z"/>
+   <path class="water" d="M48 80c15 7-9 13-7 17 2 4 13 3 22 9H34c-8-7 4-12 9-16 5-4 9-5 5-10Z"/>
+   <path class="ivory" d="M20 95V76h4v-5h5v5h4v19ZM67 95V76h4v-5h5v5h4v19Z"/>
+   <path class="engrave" d="M26 82v5m47-5v5m-35 15h15m-4-7h7m-19-9h5"/>
+ </g>`,
+ `<g class="card-scene">
+   <path class="sky-dawn" d="M15 106V54a35 35 0 0 1 70 0v52Z"/>
+   <circle class="ivory" cx="50" cy="54" r="13"/>
+   <g class="light-ink engrave">${rays(50,54,16,24,12)}</g>
+   <path class="warm-earth" d="M15 91c15-11 24-11 38-1 11-8 22-10 32-1v17H15Z"/>
+   <path class="ivory" d="M36 106c7-8 9-11 18-15l-1 5c-2 4-2 7 1 10Z"/>
+   <path class="engrave" d="M19 100l8-5m0 7 6-4m36 4-7-5m14 4-7-5"/>
+   <path class="light-ink engrave" d="M21 71h10m40 0h8M23 75h7m42 0h5"/>
+ </g>`,
  `<path d="M84 22L46 60"/><path class="o" d="M48 56L22 68Q24 88 42 90L54 64Z"/><path class="r" d="M62 42l10 10 12-12-10-10z"/><path d="M12 30q6-10 14-4q8-8 14 2"/><path d="M16 98l-6 8M30 102l-2 10M10 86l-8 4"/>`,
  `<ellipse class="g" cx="50" cy="60" rx="26" ry="36" stroke-width="5" stroke-dasharray="3 6"/><circle class="o" cx="50" cy="60" r="12"/><path d="M38 60H62M50 48V72M41 52q9 8 18 0M41 68q9-8 18 0"/>${[[14,14],[86,14],[14,106],[86,106]].map(p=>star(p[0],p[1],5,2,4,"k")).join("")}`
 ];
@@ -391,20 +487,42 @@ function cardHTML(i,cls,open){
     <div class="face front"><span class="num">${ROMAN[i]}</span>${faceArt(G[i])}<span class="nm">${C[i][0]}</span></div></div></div>`;
 }
 function sparks(el){
-  for(let k=0;k<16;k++){const s=document.createElement("i");s.className="spark";const a=Math.PI*2*k/16,r=130+Math.random()*60;
-    s.style.setProperty("--dx",Math.cos(a)*r+"px");s.style.setProperty("--dy",Math.sin(a)*r+"px");el.appendChild(s);setTimeout(()=>s.remove(),1000)}
+  const batch=document.createDocumentFragment(), width=el.offsetWidth;
+  const travel=Math.max(0,Math.min(49,(document.documentElement.clientWidth-width)/2-18));
+  el.classList.add("revealing");
+  for(let k=0;k<38;k++){
+    const s=document.createElement("i"),side=k%2?1:-1,star=k%3===0;
+    s.className=star?"spark star":"spark";
+    s.style.left=(side>0?96:0)+"%";
+    s.style.top=(6+Math.random()*91)+"%";
+    s.style.setProperty("--size",(star?12+Math.random()*7:2+Math.random()*3)+"px");
+    s.style.setProperty("--delay",(210+Math.random()*380)+"ms");
+    s.style.setProperty("--dx",side*travel*(.45+Math.random()*.55)+"px");
+    s.style.setProperty("--dy",(-20-Math.random()*51)+"px");
+    batch.appendChild(s);
+  }
+  el.appendChild(batch);
+  setTimeout(()=>{el.classList.remove("revealing");el.querySelectorAll(".spark").forEach(s=>s.remove())},1550);
 }
 function sec(label,body,title){return `<div class="sec"><div class="lb">${label}</div>${title?`<h3>${title}</h3>`:""}<p>${body}</p></div>`}
 
 // ---------- «День» ----------
 function renderDay(){
   const i=dayCard(), seen=S.seen===today(), m=moon();
-  app.innerHTML=`<header class="day-header"><span>Аркан</span>
+  app.innerHTML=`<header class="day-header"><span><svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="18" cy="18" r="13"/><path d="M7 7L29 29M7 29L29 7"/><path fill="currentColor" d="M18 1Q19 17 35 18Q19 19 18 35Q17 19 1 18Q17 17 18 1Z"/></svg>Аркан</span>
       <button type="button" class="day-profile" id="dayProfile" aria-label="Профиль"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button>
     </header>
     <h1 class="day-title">Карта дня</h1>
     <div class="top day-date"><b>${longDate()}</b><span>${m[0]}</span></div>
-    ${cardHTML(i,"day-card"+(seen?"":" wait")+(dayRev()?" rev":""),seen)}
+    <div class="sky-frame">
+      <svg viewBox="0 0 380 340" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".8">
+        <g opacity=".65"><circle cx="190" cy="170" r="158"/><circle cx="190" cy="170" r="151" stroke-dasharray="1 4"/>
+        <ellipse cx="190" cy="170" rx="191" ry="81" transform="rotate(-25 190 170)"/>
+        <ellipse cx="190" cy="170" rx="191" ry="81" transform="rotate(25 190 170)"/></g>
+        <g fill="currentColor">${[[34,142,1],[336,230,1],[49,257,.65],[343,72,.65],[22,213,.38],[369,133,.4],[65,54,.43],[319,292,.55]].map(([x,y,k])=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 -13Q1 -1 9 0Q1 1 0 13Q-1 1 -9 0Q-1 -1 0 -13"/>`).join("")}</g>
+      </svg>
+      ${cardHTML(i,"day-card"+(seen?"":" wait")+(dayRev()?" rev":""),seen)}
+    </div>
     <div id="dayText">${seen?dayText(i):`<button type="button" class="btn day-open" id="dayOpen">Открыть карту</button>`}</div>`;
   $("dayProfile").onclick=()=>go("me");
   if(seen){bindDay(i);return}
@@ -412,7 +530,8 @@ function renderDay(){
   function reveal(){
     if(card.classList.contains("open"))return;
     open.disabled=true;
-    card.classList.remove("wait");card.classList.add("open");haptic("heavy");sparks(card);goal("card_open");
+    const motion=matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    card.classList.remove("wait");card.classList.add("open");haptic("heavy");if(motion)sparks(card);goal("card_open");syncActivity("card");
     const y=today(new Date(Date.now()-864e5));
     S.st=S.ld===y?(S.st||0)+1:1;S.ld=today();S.seen=today();
     const rev=dayRev();
@@ -425,7 +544,7 @@ function renderDay(){
     if(rw){S.rw=(S.rw||[]).concat(rw[0]);S.cr=(S.cr||0)+rw[1];
       setTimeout(()=>toast(`${S.st} ${plural(S.st,"день","дня","дней")} подряд. В подарок — ${rw[1]} ${plural(rw[1],"расклад","расклада","раскладов")}`),4600)}
     save();
-    setTimeout(()=>{if(!result.isConnected)return;result.innerHTML=dayText(i);bindDay(i)},700);
+    setTimeout(()=>{if(!result.isConnected)return;result.innerHTML=dayText(i);result.classList.add("arrived");bindDay(i)},motion?850:0);
   }
   card.onclick=open.onclick=reveal;
 }
@@ -438,7 +557,7 @@ function minorDay(){
     <div class="birth" style="margin:10px 0 6px"><div id="mday" data-k="${k}" style="cursor:pointer">${mCardHTML(k,"sm static",true)}</div>
     <div><h3 style="margin:0">${mName(k)}</h3><p class="keys" style="margin:2px 0 0">${MN[k][0]}</p></div></div><p>${MN[k][1]}</p></div>`}
 function streakLine(){
-  const st=S.st||1, next=REWARDS.find(r=>r[0]>st);
+  const st=S.st||1, next=REWARDS.find(r=>r[0]>st&&!S.rw.includes(r[0]));
   if(!next)return `<p class="small mute">${st} ${plural(st,"день","дня","дней")} подряд. Все подарки за серию собраны.</p>`;
   const left=next[0]-st;
   return `<p class="small mute" style="margin-bottom:0">${st} ${plural(st,"день","дня","дней")} подряд. До подарка — ${next[1]>1?next[1]+" бесплатных раскладов":"бесплатного расклада"} — ${left} ${plural(left,"день","дня","дней")}.</p>
@@ -455,19 +574,21 @@ function dayText(i){const c=C[i], m=moon(), n=dayNumber(), r=S.rt[today()];
     <div class="facts"><b>${m[0]}:</b> ${m[1]}.<br><b>Число дня ${n}:</b> ${NUM[n]}.</div>
     <div class="sec" style="margin-top:14px"><div class="lb">Вечером отметьте, совпала ли карта с вашим днём</div>
       <div class="seg" id="rate">${[["Да",2],["Отчасти",1],["Нет",0]].map(([t,v])=>`<button data-r="${v}" class="${r===v?"on":""}">${t}</button>`).join("")}</div></div>
+    ${noteBox(today())}
     ${minorDay()}
     <div class="sec">${streakLine()}</div>
     <button class="btn" id="goSpread">Сделать расклад на вопрос</button>
     <button class="btn ghost" id="share">Отправить карту другу</button>
-    ${canStory?`<button class="btn ghost" id="story">Выложить в сторис</button>`:""}
+    ${canStory||LOCAL?`<button class="btn ghost" id="story">${LOCAL?"Посмотреть сторис":"Выложить в сторис"}</button>`:""}
     <p class="foot">Карты — повод задуматься, а не предсказание. Приложение создано для развлечения.</p>`}
 function bindDay(i){
+  bindNote();
   const g=$("goSpread");if(g)g.onclick=()=>go("spreads");
   const md=$("mday");if(md)md.onclick=()=>renderMCard(+md.dataset.k,"day");
   document.querySelectorAll("#rate button").forEach(b=>b.onclick=()=>{S.rt[today()]=+b.dataset.r;save();
     document.querySelectorAll("#rate button").forEach(x=>x.classList.toggle("on",x===b));haptic("light")});
   const s=$("share");if(s)s.onclick=()=>shareCard(i);
-  const st=$("story");if(st)st.onclick=()=>{goal("share",{type:"story"});try{tg.shareToStory(BASE+"story/"+i+".jpg",{text:"Моя карта дня — «"+C[i][0]+"». Узнай свою: t.me/"+P.b})}catch(e){toast("Не получилось открыть сторис")}};
+  const st=$("story");if(st)st.onclick=()=>{if(LOCAL)return window.open(BASE+"story/"+i+(dayRev()?"-r":"")+".jpg","_blank");goal("share",{type:"story"});try{tg.shareToStory(BASE+"story/"+i+(dayRev()?"-r":"")+".jpg",{text:"Моя карта дня — «"+C[i][0]+"». Узнай свою: t.me/"+P.b+"?start=r"+uid})}catch(e){toast("Не получилось открыть сторис")}};
 }
 
 // ---------- «Расклады» ----------
@@ -478,12 +599,13 @@ function renderSpreads(){
   const keys=Object.keys(SPREADS);
   app.innerHTML=`<h1>Расклады</h1><p class="mute">${status}</p>
     <p class="small mute it">Сформулируйте вопрос про себя и выберите расклад.</p>
-    ${keys.map(k=>`<div class="opt" data-sp="${k}" tabindex="0"><div class="n">${k==="week"?7:3}</div><div class="d"><b>${SPREADS[k].name}</b><span>${SPREADS[k].desc}</span></div><div class="pr ${open?"":"pay"}">${open?"открыть":PRICE_ONE+" ⭐"}</div></div>`).join("")}
+    ${keys.map(k=>`<div class="opt" data-sp="${k}" tabindex="0"><div class="n">${k==="week"?7:k==="month"?5:3}</div><div class="d"><b>${SPREADS[k].name}</b><span>${SPREADS[k].desc}</span></div><div class="pr ${open?"":"pay"}">${k==="month"&&S.month===today().slice(0,7)?"повторить":open?"открыть":PRICE_ONE+" ⭐"}</div></div>`).join("")}
     <div class="opt" data-sp="yn" tabindex="0"><div class="n">1</div><div class="d"><b>Да или нет</b><span>Одна карта на конкретный вопрос</span></div><div class="pr">${ynFree?"бесплатно":"завтра"}</div></div>
     ${isPro()?"":`<button class="btn gold" id="buyPro" style="margin-top:20px">Безлимит на ${PRO_DAYS} дней — ${PRICE_PRO} ⭐</button>`}`;
   app.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{
     const k=o.dataset.sp;
     if(k==="yn"){if(!ynFree)return toast("Один вопрос «да или нет» в день. С безлимитом — сколько угодно.");return runYN()}
+    if(k==="month"&&S.month===today().slice(0,7))return runSpread(k,true);
     if(isPro())return runSpread(k);
     if(!S.free){S.free=1;save();return runSpread(k)}
     if(S.cr>0){S.cr--;save();return runSpread(k)}
@@ -493,26 +615,40 @@ function renderSpreads(){
 }
 function weekPos(){const out=[];for(let d=1;d<=7;d++){const x=new Date(Date.now()+d*864e5);
   const s=x.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});out.push([s[0].toUpperCase()+s.slice(1),3])}return out}
-function runSpread(k){
-  const sp=SPREADS[k], M=!!sp.minor, pos=sp.pos||weekPos(), n=pos.length, ids=M?drawM(n):draw(n);backBtn("spreads");hit("spread-"+k);goal("spread_start",{kind:k});
-  S.h.unshift([today(),k,...ids]);if(M)collectM(ids);else collect(ids);save();
+function monthCards(){
+  const pool=C.map((_,i)=>i),ids=[];
+  for(let n=0;n<5;n++){
+    const seed=[myId(),today().slice(0,7),n].join("|");
+    ids.push(pool.splice(hash(seed)%pool.length,1)[0])
+  }
+  return ids;
+}
+function runSpread(k,replay=false){
+  if(!replay)syncActivity(k);
+  const sp=SPREADS[k], M=!!sp.minor, pos=sp.pos||weekPos(), n=pos.length, ids=M?drawM(n):k==="month"?monthCards():draw(n);backBtn("spreads");hit("spread-"+k);goal("spread_start",{kind:k});
+  if(!replay){
+    if(k==="month")S.month=today().slice(0,7);
+    S.h.unshift([today(),k,...ids]);if(M)collectM(ids);else collect(ids);save()
+  }
   app.innerHTML=`<h1>${sp.name}</h1><p class="mute it">Открывайте карты по очереди, слева направо</p>
-    <div class="cards n${n}">${ids.map((i,x)=>`<div>${M?mCardHTML(i,"sm",false):cardHTML(i,n>3?"xs":"sm",false)}<div class="lbl">${n>3?pos[x][0].split(",")[0]:pos[x][0]}</div></div>`).join("")}</div>
+    <div class="cards n${n===5?3:n}">${ids.map((i,x)=>`<div>${M?mCardHTML(i,"sm",false):cardHTML(i,n>3?"xs":"sm",false)}<div class="lbl">${n>3?pos[x][0].split(",")[0]:pos[x][0]}</div></div>`).join("")}</div>
     <div id="out"></div><button class="btn ghost" id="back" style="margin-top:18px">К раскладам</button>`;
   $("back").onclick=()=>go("spreads");
-  const fl=app.querySelectorAll(".flip");
+  const out=$("out"),fl=app.querySelectorAll(".flip");
   fl.forEach((f,x)=>f.onclick=()=>{
     if(f.classList.contains("open"))return;
     if(x>0&&!fl[x-1].classList.contains("open"))return toast("Сначала откройте предыдущую карту");
     f.classList.add("open");haptic();
     const c=M?[mName(ids[x]),MN[ids[x]][1]]:C[ids[x]];
     let txt=c[pos[x][1]];
+    if(k==="month")txt=txt.replace(/Сегодня/g,"В этот период").replace(/сегодня/g,"в этот период");
     if(k==="week")txt=txt.replace(/Сегодня/g,"В этот день").replace(/сегодня/g,"в этот день");
-    setTimeout(()=>{$("out").insertAdjacentHTML("beforeend",sec(pos[x][0],txt,c[0]));
-      if(x===n-1)$("out").insertAdjacentHTML("beforeend",`<p class="small mute" style="margin-top:12px">Расклад сохранён в разделе «Профиль».</p>`)},650);
+    setTimeout(()=>{if(!out.isConnected)return;out.insertAdjacentHTML("beforeend",sec(pos[x][0],txt,c[0]));
+      if(x===n-1)out.insertAdjacentHTML("beforeend",`<p class="small mute" style="margin-top:12px">Расклад сохранён в разделе «Профиль».</p>`)},650);
   });
 }
 function runYN(){
+  syncActivity("yn");
   backBtn("spreads");hit("yn");goal("spread_start",{kind:"yn"});const i=draw(1)[0], c=C[i];S.yn=today();S.h.unshift([today(),"yn",i]);collect([i]);save();
   const ans={y:"Да",n:"Скорее нет",m:"Пока неясно"}[c[8]];
   app.innerHTML=`<h1>Да или нет</h1><p class="mute it">Задайте вопрос и нажмите на карту</p>${cardHTML(i,"",false)}<div id="out"></div>
@@ -550,12 +686,12 @@ function paywall(onOk){
   m.querySelector("#b1").onclick=()=>buy("one",()=>{m.remove();onOk()});
   m.querySelector("#b2").onclick=()=>buy("pro",()=>{m.remove();onOk()});
 }
-function grant(kind){if(kind==="pro")S.pro=Math.max(Date.now(),S.pro||0)+PRO_DAYS*864e5;else S.cr=(S.cr||0)+1;save()}
+function grant(kind){if(/^skin[1-4]$/.test(kind)){S.skins=[...new Set([...(S.skins||[]),kind])]}else if(kind==="pro")S.pro=Math.max(Date.now(),S.pro||0)+PRO_DAYS*864e5;else S.cr=(S.cr||0)+1;save()}
 // Бот после оплаты (или за приглашённого друга) присылает кнопку с отметкой g=вид.номер.подпись.
 // Если окно оплаты закрылось раньше, чем приложение узнало об успехе, покупка зачтётся по этой отметке.
 function redeem(){
   const g=(Q.get("g")||"").split(".");
-  if(g.length!==3||(g[0]!=="one"&&g[0]!=="pro"))return;
+  if(g.length!==3||! /^(one|pro|skin[1-4])$/.test(g[0]))return;
   const [k,id,sig]=g;
   if(sig!==hash(k+"|"+id+"|"+uid+"|arkan").toString(36))return;
   S.u=S.u||[];S.lg=S.lg||[];
@@ -564,10 +700,10 @@ function redeem(){
   const n=id[0]==="r"?-1:S.lg.indexOf(k);
   if(n>=0){S.lg.splice(n,1);save();return}  // эта оплата уже зачтена в момент покупки
   grant(k);
-  setTimeout(()=>toast(id[0]==="r"?"Вам подарок: бесплатный расклад":k==="pro"?"Безлимит подключён":"Расклад добавлен"),400);
+  setTimeout(()=>toast(k.startsWith("skin")?"Рубашка добавлена в профиль":id[0]==="r"?"Вам подарок: бесплатный расклад":k==="pro"?"Безлимит подключён":"Расклад добавлен"),400);
 }
 function buy(kind,done){
-  const link=kind==="pro"?P.p:P.s;goal("pay_click",{kind:kind});
+  const link=kind.startsWith("skin")?Q.get(kind):kind==="pro"?P.p:P.s;goal("pay_click",{kind:kind});
   if(P.demo&&!inTg){grant(kind);return done&&done()}
   if(!inTg||!link||!tg.openInvoice)return toast("Оплата доступна в приложении внутри Telegram");
   tg.openInvoice(link,status=>{
@@ -656,8 +792,65 @@ function renderCard(i,from){
 }
 
 // ---------- «Профиль» ----------
+// Личные записи остаются в браузере, отдельно от облачной истории и ссылок.
+const noteKey="arkan_notes_"+uid;
+function notes(){
+  try{return JSON.parse(localStorage.getItem(noteKey)||"{}")}catch(e){return null}
+}
+function noteBox(date){
+  const n=notes();
+  if(!n)return '<p>Заметки недоступны. Проверьте доступ к памяти устройства.</p>';
+  return `<div class="sec journal"><label class="lb" for="memo">Чем запомнился день?</label>
+    <textarea id="memo" rows="3" maxlength="800" data-date="${date}" placeholder="Одна мысль, встреча или деталь…">${esc(n[date]?.text||"")}</textarea>
+    <small class="mute" id="memoStatus" role="status">Только на этом устройстве · автосохранение</small></div>`;
+}
+function bindNote(){
+  const field=$("memo");if(!field)return;
+  const date=field.dataset.date;
+  field.oninput=()=>{
+    try{
+      const n=notes(), entry=S.h.find(e=>e[0]===date&&e[1]==="d")||n[date]?.entry;
+      if(field.value.trim())n[date]={entry,text:field.value};else delete n[date];
+      localStorage.setItem(noteKey,JSON.stringify(n));
+      $("memoStatus").textContent=field.value.trim()?"Сохранено на этом устройстве":"Заметка удалена";
+    }catch(e){$("memoStatus").textContent="Не удалось сохранить. Скопируйте текст перед выходом."}
+  };
+}
+function shiftDate(date,count){
+  const d=new Date(date+"T12:00:00");d.setDate(d.getDate()+count);return today(d)
+}
+function showWeek(anchor=today()){
+  const start=shiftDate(anchor,-((new Date(anchor+"T12:00:00").getDay()+6)%7));
+  const dates=Array.from({length:7},(_,i)=>shiftDate(start,i));
+  const n=notes()||{}, cards={};
+  for(const [date,value] of Object.entries(n))if(value.entry)cards[date]=value.entry;
+  for(const e of S.h)if(e[1]==="d")cards[e[0]]=e;
+  const days=dates.filter(d=>cards[d]), rated=days.filter(d=>S.rt[d]!=null);
+  const count=v=>rated.filter(d=>S.rt[d]===v).length;
+  const themes=[...new Set(days.map(d=>C[cards[d][2]][2].split(",")[0]))];
+  const box=$("weekJournal");
+  box.innerHTML=`<div class="weekNav"><button id="prevWeek" aria-label="Предыдущая неделя" ${Object.keys(cards).some(d=>d<start)?"":"disabled"}>‹</button>
+    <b>${fmtDate(start).slice(0,5)} — ${fmtDate(dates[6])}</b>
+    <button id="nextWeek" aria-label="Следующая неделя" ${dates[6]>=today()?"disabled":""}>›</button></div>
+    <p>Карт дня за неделю — ${days.length} из 7.</p>
+    ${rated.length?`<p class="small">Совпали — ${count(2)} · Отчасти — ${count(1)} · Не совпали — ${count(0)}</p>`:""}
+    ${themes.length?`<p class="small mute">Темы карт — ${themes.join(", ")}.</p>`:""}
+    <div class="weekGrid">${dates.map((d,i)=>`<button data-date="${d}" ${cards[d]?"":"disabled"}><small>${["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][i]}</small>${+d.slice(-2)}</button>`).join("")}</div>
+    <div id="weekCard"></div>`;
+  $("prevWeek").onclick=()=>showWeek(shiftDate(start,-7));
+  $("nextWeek").onclick=()=>showWeek(shiftDate(start,7));
+  const buttons=box.querySelectorAll(".weekGrid button:enabled");
+  for(const b of buttons)b.onclick=()=>{
+    for(const x of buttons)x.classList.toggle("picked",x===b);
+    const date=b.dataset.date,e=cards[date],c=C[e[2]];
+    $("weekCard").innerHTML=`<div class="birth" style="margin-top:16px">${cardHTML(e[2],"sm static",true)}<div><b>${c[0]}${e[3]?", перевёрнутая":""}</b><p class="small">${ASK[e[2]]}</p></div></div>${noteBox(date)}`;
+    bindNote();
+  };
+  if(buttons.length)buttons[buttons.length-1].click();
+  else $("weekCard").innerHTML='<p class="mute">За эту неделю пока нет карт в дневнике.</p>';
+}
 function renderMe(){
-  const T={d:"Карта дня",yn:"Да или нет",time:"Три карты",love:"Отношения",work:"Работа и деньги",choice:"Выбор",week:"Неделя",minor:"Младшие арканы"};
+  const T={d:"Карта дня",yn:"Да или нет",time:"Три карты",love:"Отношения",work:"Работа и деньги",choice:"Выбор",week:"Неделя",month:"Мой месяц",minor:"Младшие арканы"};
   const rated=Object.values(S.rt||{}), hit=rated.length>=3?Math.round(rated.reduce((a,b)=>a+b,0)/(rated.length*2)*100)+"%":"—";
   const cnt={};S.h.filter(e=>e[1]==="d").forEach(e=>cnt[e[2]]=(cnt[e[2]]||0)+1);
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
@@ -675,13 +868,24 @@ function renderMe(){
     ${top&&top[1]>1?`<p class="small mute">Чаще всего вам выпадает ${C[top[0]][0]} — ${top[1]} ${plural(top[1],"раз","раза","раз")}.</p>`:""}
     ${rated.length<3?`<p class="small mute">Процент совпадений появится после трёх вечерних отметок.</p>`:""}
     ${TITLES.filter((t,e)=>setDone(e)).length?`<p>Ваши звания: ${TITLES.filter((t,e)=>setDone(e)).join(", ")}${collected()===22?", Мастер колоды":""}.</p>`:""}
+    <div class="seg"><button id="theme" class="${S.dark?"on":""}">${S.dark?"Светлая тема":"Тёмная тема"}</button><button id="audioSwitch">${sound?"Выключить музыку":"Включить музыку"}</button></div>
+    <button class="btn ghost" id="shop">Магазин рубашек</button>
+    ${tasks()}
     <h2>Друзья</h2><p class="mute">${F.length?`У вас ${F.length} ${plural(F.length,"друг","друга","друзей")}: их карты дня, серии и совместимость с вами.`:"Добавьте друзей, чтобы видеть их карту дня, сравнивать коллекции и проверять совместимость."}</p>
     <button class="btn" id="friends">${F.length?"Открыть список друзей":"Пригласить друга"}</button>
     <h2>Карта рождения</h2>${birth}
     <h2>Доступ</h2><p>${access}</p>${isPro()?"":`<button class="btn gold" id="buyPro">Безлимит на ${PRO_DAYS} дней — ${PRICE_PRO} ⭐</button>`}
-    <p class="small mute">Подарочный расклад даётся за серию из 7, 14 и 30 дней и за каждого друга, который открыл карты по вашей ссылке.</p>
+    <p class="small mute">Подарочный расклад даётся за серию из 7, 14 и 30 дней и за первого приглашённого друга.</p>
+    <h2>Подарки за серию</h2>
+    <div class="prizes">${REWARDS.map(([days,num])=>`<span class="${S.rw.includes(days)?"earned":""}">${days} дней<small>${S.rw.includes(days)?"✓ Получено":num===1?"1 расклад":"2 расклада"}</small></span>`).join("")}</div>
+    <h2>Моя неделя</h2><div class="sec" id="weekJournal"></div>
+    <p class="small mute">Чтобы получать напоминания в 20:00 МСК, отправьте боту /evening. Отключить их можно командой /quiet.</p>
     <h2>Дневник</h2>${S.h.length?S.h.map(e=>`<div class="hist"><small>${fmtDate(e[0])}, ${(T[e[1]]||"").toLowerCase()}${e[1]==="d"&&S.rt[e[0]]!==undefined?", "+R[S.rt[e[0]]]:""}</small>${e[1]==="d"?C[e[2]][0]+(e[3]?", перевёрнутая":""):e.slice(2).map(i=>e[1]==="minor"?mName(i):C[i][0]).join(", ")}</div>`).join(""):`<p class="mute">Здесь появятся ваши карты и расклады.</p><button class="btn" id="g">Открыть карту дня</button>`}
     <p class="foot">Хранятся последние 40 записей. Приложение создано для развлечения; толкования не являются советом по здоровью, финансам и праву.</p>`;
+  $("theme").onclick=()=>{S.dark=!S.dark;appearance();save();renderMe()};
+  $("audioSwitch").onclick=()=>{music();$("audioSwitch").textContent=sound?"Выключить музыку":"Включить музыку"};
+  $("shop").onclick=boutique;$("wheel").onclick=fortune;$("toTasks").onclick=()=>go("day");
+  showWeek();
   const g=$("g");if(g)g.onclick=()=>go("day");
   const bp=$("buyPro");if(bp)bp.onclick=()=>buy("pro",()=>{toast("Безлимит подключён");renderMe()});
   const bs=$("bdSave");if(bs)bs.onclick=()=>{const v=$("bd").value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v>today())return toast("Укажите дату рождения");S.bd=v;save();haptic();renderMe()};
@@ -946,7 +1150,7 @@ function shareCard(i){
   goal("share",{type:"card"});
   const text="Моя карта дня — «"+C[i][0]+"»: "+C[i][2]+". А какая твоя?";
   if(!inTg||!P.b)return shareLink(text,"r"+uid);
-  const url=BASE+"c/"+i+".html?b="+encodeURIComponent(P.b)+"&u="+uid;
+  const url="https://t.me/"+P.b+"?start=r"+uid;
   tg.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));
 }
 function shareLink(text,start){
@@ -990,13 +1194,14 @@ function addFriend(code,name){
 function renderFriends(){
   backBtn("me");hit("friends");const me=mySign();
   const rowsAll=[{me:1,n:"Вы",z:me==null?-1:me,s:S.st||0,c:collected(),i:uid}].concat(F).sort((a,b)=>b.c-a.c||b.s-a.s);
-  app.innerHTML=`<h1>Друзья</h1><p class="mute">${F.length?"Рейтинг по размеру коллекции. Карта дня друга показана на сегодня; серия и коллекция — на день, когда он прислал ссылку.":"Отправьте другу свою ссылку. Когда он пришлёт свою в ответ, здесь появятся его карта дня, серия, коллекция и ваша совместимость."}</p>
+  app.innerHTML=`<h1>Друзья</h1>${pairPanel()}<p class="mute">${F.length?"Рейтинг по размеру коллекции. Карта дня друга показана на сегодня; серия и коллекция — на день, когда он прислал ссылку.":"Отправьте другу свою ссылку. Когда он пришлёт свою в ответ, здесь появятся его карта дня, серия, коллекция и ваша совместимость."}</p>
     ${F.length?rowsAll.map((f,k)=>`<div class="row" ${f.me?"":`data-i="${f.i}"`}><div class="g">${k+1}</div><div class="d"><b>${esc(f.n)}${f.z>=0?" "+zg(f.z,18):""}</b>
       <span>${f.me?"":"Сегодня: "+C[dayCardOf(f.i,today())][0]+". "}Серия ${f.s} ${plural(f.s,"день","дня","дней")}${f.me||f.d===today()?"":" на "+fmtDate(f.d).slice(0,5)}</span></div><div class="v">${f.c}/22</div></div>`).join(""):""}
     <button class="btn" id="inv" style="margin-top:18px">Отправить свою ссылку другу</button>
     <button class="btn ghost" id="back">Назад</button>
     <p class="foot">В ссылке передаются только знак зодиака, карта рождения, серия и число собранных карт. Дата рождения и дневник остаются у вас.</p>`;
   app.querySelectorAll(".row[data-i]").forEach(r=>r.onclick=()=>renderFriend(+r.dataset.i));
+  $("refreshPair").onclick=async function(){this.disabled=true;await syncActivity(S.seen===today()?"card":"status");if(this.isConnected)renderFriends()};
   $("inv").onclick=()=>{if(!uid)return toast("Ссылка для друзей работает в приложении внутри Telegram");
     shareLink("Добавь меня в друзья в «Аркане» — сравним карты дня и совместимость","f"+myCode())};
   $("back").onclick=()=>go("me");
@@ -1013,7 +1218,8 @@ function renderFriend(id){
     ${me!=null&&f.z>=0?`<div id="cmp">${compatHTML(me,f.z,f.n)}</div>`:`<p class="small mute">Чтобы увидеть совместимость, нужны даты рождения — ваша и друга.</p>`}
     <button class="btn ghost" id="del">Убрать из друзей</button><button class="btn" id="back">К друзьям</button>`;
   $("back").onclick=renderFriends;
-  $("del").onclick=()=>{F=F.filter(x=>x.i!==id);saveF();renderFriends()};
+  $("del").onclick=async()=>{if(ACTIVITY_URL&&!await syncActivity("status",id))return toast("Не удалось отключить пару. Попробуйте ещё раз.");
+    F=F.filter(x=>x.i!==id);saveF();renderFriends()};
   window.scrollTo(0,0);
 }
 
@@ -1033,7 +1239,7 @@ if(!inTg&&!LOCAL){
     (P.b?`<a class="btn" href="https://t.me/${P.b}">Открыть в Telegram</a>`:"")+`</div>`;
 }else{
   app.innerHTML=`<p class="c mute it" style="margin-top:120px">Тасуем колоду…</p>`;
-  load(()=>{redeem();
+  load(()=>{redeem();appearance();syncActivity(S.seen===today()?"card":"visit");
     const f=addFriend(Q.get("fr"),Q.get("fn"));  // пришли по ссылке друга
     if(f){view="me";renderFriend(f.i);document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v==="me"));
       setTimeout(()=>toast(f.n+" теперь в ваших друзьях"),400)}
