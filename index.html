@@ -238,7 +238,7 @@ h1,h2{color:var(--primary);letter-spacing:-.025em}
 @media(max-width:365px){.deck .flip.sm{font-size:7.9px}.deck .flip.xs{font-size:6.1px}.deck>div{min-width:0}.deck .lbl{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){.flip-in{transition:none}}
 </style>
-<link rel="stylesheet" href="styles-extra.css">
+<link rel="stylesheet" href="styles-extra.css?v=4">
 </head>
 <body>
 <div id="app"></div>
@@ -249,7 +249,8 @@ h1,h2{color:var(--primary);letter-spacing:-.025em}
   <button data-v="deck"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="6" height="8" rx="1"/><rect x="14" y="3" width="6" height="8" rx="1"/><rect x="4" y="13" width="6" height="8" rx="1"/><rect x="14" y="13" width="6" height="8" rx="1"/></svg>Коллекция</button>
   <button data-v="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Профиль</button>
 </div>
-<script src="features.js"></script>
+<script src="features.js?v=4"></script>
+<script src="bonuses.js?v=4"></script>
 <script>
 // ---------- колода: Старшие арканы ----------
 // [0 название, 1 символ, 2 ключевые слова, 3 день, 4 прошлое, 5 будущее, 6 любовь, 7 совет, 8 да/нет, 9 сейчас, 10 работа]
@@ -585,7 +586,7 @@ function bindDay(i){
   bindNote();
   const g=$("goSpread");if(g)g.onclick=()=>go("spreads");
   const md=$("mday");if(md)md.onclick=()=>renderMCard(+md.dataset.k,"day");
-  document.querySelectorAll("#rate button").forEach(b=>b.onclick=()=>{S.rt[today()]=+b.dataset.r;save();
+  document.querySelectorAll("#rate button").forEach(b=>b.onclick=()=>{S.rt[today()]=+b.dataset.r;save();syncActivity("status");
     document.querySelectorAll("#rate button").forEach(x=>x.classList.toggle("on",x===b));haptic("light")});
   const s=$("share");if(s)s.onclick=()=>shareCard(i);
   const st=$("story");if(st)st.onclick=()=>{if(LOCAL)return window.open(BASE+"story/"+i+(dayRev()?"-r":"")+".jpg","_blank");goal("share",{type:"story"});try{tg.shareToStory(BASE+"story/"+i+(dayRev()?"-r":"")+".jpg",{text:"Моя карта дня — «"+C[i][0]+"». Узнай свою: t.me/"+P.b+"?start=r"+uid})}catch(e){toast("Не получилось открыть сторис")}};
@@ -812,6 +813,7 @@ function bindNote(){
       const n=notes(), entry=S.h.find(e=>e[0]===date&&e[1]==="d")||n[date]?.entry;
       if(field.value.trim())n[date]={entry,text:field.value};else delete n[date];
       localStorage.setItem(noteKey,JSON.stringify(n));
+      if(date===today()&&field.value.trim()){clearTimeout(pendingNote);pendingNote=setTimeout(()=>syncActivity("status"),750)}
       $("memoStatus").textContent=field.value.trim()?"Сохранено на этом устройстве":"Заметка удалена";
     }catch(e){$("memoStatus").textContent="Не удалось сохранить. Скопируйте текст перед выходом."}
   };
@@ -869,6 +871,7 @@ function renderMe(){
     ${rated.length<3?`<p class="small mute">Процент совпадений появится после трёх вечерних отметок.</p>`:""}
     ${TITLES.filter((t,e)=>setDone(e)).length?`<p>Ваши звания: ${TITLES.filter((t,e)=>setDone(e)).join(", ")}${collected()===22?", Мастер колоды":""}.</p>`:""}
     <div class="seg"><button id="theme" class="${S.dark?"on":""}">${S.dark?"Светлая тема":"Тёмная тема"}</button><button id="audioSwitch">${sound?"Выключить музыку":"Включить музыку"}</button></div>
+    <button class="purse" id="walletHome">${walletBanner()}</button>
     <button class="btn ghost" id="shop">Магазин рубашек</button>
     ${tasks()}
     <h2>Друзья</h2><p class="mute">${F.length?`У вас ${F.length} ${plural(F.length,"друг","друга","друзей")}: их карты дня, серии и совместимость с вами.`:"Добавьте друзей, чтобы видеть их карту дня, сравнивать коллекции и проверять совместимость."}</p>
@@ -885,6 +888,7 @@ function renderMe(){
   $("theme").onclick=()=>{S.dark=!S.dark;appearance();save();renderMe()};
   $("audioSwitch").onclick=()=>{music();$("audioSwitch").textContent=sound?"Выключить музыку":"Включить музыку"};
   $("shop").onclick=boutique;$("wheel").onclick=fortune;$("toTasks").onclick=()=>go("day");
+  $("walletHome").onclick=openRewards;
   showWeek();
   const g=$("g");if(g)g.onclick=()=>go("day");
   const bp=$("buyPro");if(bp)bp.onclick=()=>buy("pro",()=>{toast("Безлимит подключён");renderMe()});

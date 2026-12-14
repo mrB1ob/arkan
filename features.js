@@ -1,5 +1,7 @@
 // Для отдельного домена укажите здесь полный адрес своего HTTPS-обработчика.
-const tunnelId=new URLSearchParams(location.search).get("t");
+// Older Telegram menu buttons can still contain the previous tunnel after a restart.
+const launchTunnel=new URLSearchParams(location.search).get("t");
+const tunnelId=launchTunnel==="5c8a03bc730c95"?"5861b77373e4bf":launchTunnel;
 const ACTIVITY_URL=/^[a-z0-9-]{5,60}$/.test(tunnelId||"")?"https://"+tunnelId+".app.lhr.life/arkan-api":"";
 const activityPublic="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAixmMJauQgaCP+mPVSWdT1kj6PHd/8yIm3/nagMxSKuf2aKPRvTYav3nObj09+qwz9LPCojFJ5X5eeP+v8/1FfZsoodkcQSd29/c4QF4jwLdnvjGCaQYqaPPz8GG9EhEJ8jH2nyqiW86zJVRpAtE1SVkaHVLnLwomnfA+hJVwxtCZLHZ9QMuQMMZz3W3rOMl7Ta9L+BkPdQInNxivN93S6MlDzvgXsYXJSQsxHPut/fJ4T52cxzggEu74r29hGuyAFeBUj6DQvr1HeKWIDuEOp4L0UBtdzF9opvYiHvBdEP1sqCH4ayzILY+iQ/u2x5y9S2jOf2MPypkkZqqZmzhP8QIDAQAB";
 async function exchange(payload){
@@ -10,12 +12,17 @@ async function exchange(payload){
  const wrap=await c.encrypt("RSA-OAEP",pub,raw);
  const msg=await c.encrypt({name:"AES-GCM",iv,additionalData:encode("request")},key,encode(JSON.stringify({...payload,ts:Date.now()/1000})));
  const body=btoa(String.fromCharCode(...new Uint8Array(wrap),...iv,...new Uint8Array(msg)));
- const res=await fetch(ACTIVITY_URL,{method:"POST",redirect:"error",credentials:"omit",referrerPolicy:"no-referrer",body});
- if(!res.ok)throw Error();
- const reply=bytes(await res.json());
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ let reply;
+ try{
+  const res=await fetch(ACTIVITY_URL,{method:"POST",redirect:"error",credentials:"omit",referrerPolicy:"no-referrer",body,signal:controller.signal});
+  if(!res.ok)throw Error();
+  reply=bytes(await res.json());
+ }finally{clearTimeout(timer)}
  return JSON.parse(new TextDecoder().decode(await c.decrypt({name:"AES-GCM",iv:reply.slice(0,12),additionalData:encode("response")},key,reply.slice(12))));
 }
 const designs=[
+ ["crystal","Аметист",0],
  ["moon","Лунная ночь",0],["skin1","Цветение сакуры",29],["skin2","Золотой дракон",49],
  ["skin3","Звёздная бездна",69],["skin4","Императорская",99],["friend","Созвездие друзей",0],["series","Солнечный венец",0]
 ];
@@ -30,10 +37,10 @@ function appearance(){
  try{if(inTg){tg.setHeaderColor(color);tg.setBackgroundColor(color)}}catch{}
 }
 let mutual=[],online=false;
-async function syncActivity(action,remove){
+async function sendActivity(action,remove,bonus){
  if(!inTg||!uid||!ACTIVITY_URL)return;
  try{
-  const data=await exchange({init:tg.initData,action,remove});
+  const data=await exchange({init:tg.initData,action,remove,rewards:rewardInfo(bonus)});
   online=true;mutual=data.friends;
   if(!canSave)return true;
   const before=JSON.stringify(S);
@@ -45,6 +52,7 @@ async function syncActivity(action,remove){
    if(n>=5)S.pro=Math.max(Date.now(),S.pro||0)+(n===5?7:30)*864e5;
    S.bonus=n;toast("Подарок за друзей — "+({1:"расклад",3:"новая рубашка",5:"7 дней Pro",10:"30 дней Pro"})[n]);
   }
+  applyRewards(data.wallet);
   if(JSON.stringify(S)!==before)save();
   return true;
  }catch{online=false;return false}
@@ -53,7 +61,7 @@ function boutique(){
  backBtn("me");window.scrollTo(0,0);
  app.innerHTML=`<h1>Рубашки карт</h1><p class="small mute">Оформление меняется во всей колоде. ${LOCAL?"Деморежим · покупки без списания звёзд.":"Покупка действует бессрочно."}</p>
  <div class="skinShelf">${designs.map(([k,t,p])=>`<div><div class="swatch ${k}"></div><b>${t}</b>
- <button class="btn ${owns(k)?"ghost":""}" data-skin="${k}" ${!p&&!owns(k)?"disabled":""}>${owns(k)?(document.documentElement.dataset.skin===k?"✓ Выбрано":"Выбрать"):p?"Купить · "+p+" ⭐":k==="series"?"30 дней подряд":"За 3 друзей"}</button></div>`).join("")}</div><button id="leaveShop" class="btn ghost">В профиль</button>`;
+ <button class="btn ${owns(k)?"ghost":""}" data-skin="${k}" ${!p&&!owns(k)?"disabled":""}>${owns(k)?(document.documentElement.dataset.skin===k?"✓ Выбрано":"Выбрать"):p?"Купить · "+p+" ⭐":k==="series"?"30 дней подряд":k==="crystal"?"За 300 💎":"За 3 друзей"}</button></div>`).join("")}</div><button id="leaveShop" class="btn ghost">В профиль</button>`;
  $("leaveShop").onclick=()=>go("me");
  app.querySelectorAll("[data-skin]").forEach(b=>b.onclick=()=>{
   const k=b.dataset.skin, select=()=>{S.skin=k;save();appearance();b.textContent="✓ Выбрано";app.querySelectorAll(".skinShelf button").forEach(x=>{if(x!==b&&owns(x.dataset.skin))x.textContent="Выбрать"})};
@@ -117,4 +125,5 @@ function pairPanel(){
  <button class="btn ghost" id="refreshPair">Обновить</button>
  <h2>Подарки за друзей · ${S.invites||0}</h2><p class="small">Первый друг — расклад, 3 — рубашка, 5 — неделя Pro, 10 — 30 дней Pro. Учитывается первое открытие карты новым пользователем по приглашению.</p>`
 }
+
 
