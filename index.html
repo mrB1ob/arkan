@@ -237,6 +237,14 @@ h1,h2{color:var(--primary);letter-spacing:-.025em}
 @media(min-height:760px){.sky-frame{margin:5svh auto}.sky-frame .day-card{width:min(72%,280px,calc((100svh - 365px - env(safe-area-inset-bottom)) * .6667))}}
 @media(max-width:365px){.deck .flip.sm{font-size:7.9px}.deck .flip.xs{font-size:6.1px}.deck>div{min-width:0}.deck .lbl{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){.flip-in{transition:none}}
+.reading{border-top:1px solid var(--line);padding:0 2px}
+.reading summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;font:600 18px var(--serif);color:var(--primary)}
+.reading summary::-webkit-details-marker{display:none}
+.reading summary::after{content:"＋";font:20px var(--sans)}
+.reading[open] summary::after{content:"−"}
+.reading p{padding:0 4px 12px 0}
+#app .reread{cursor:pointer;display:block;padding:9px 0 2px;background:none;border:none;color:var(--ochre);font:600 14px var(--sans)}
+#out .keys{font-style:italic}
 </style>
 <link rel="stylesheet" href="styles-extra.css?v=4">
 </head>
@@ -251,6 +259,7 @@ h1,h2{color:var(--primary);letter-spacing:-.025em}
 </div>
 <script src="features.js?v=4"></script>
 <script src="bonuses.js?v=4"></script>
+<script src="readings.js?v=5"></script>
 <script>
 // ---------- колода: Старшие арканы ----------
 // [0 название, 1 символ, 2 ключевые слова, 3 день, 4 прошлое, 5 будущее, 6 любовь, 7 совет, 8 да/нет, 9 сейчас, 10 работа]
@@ -297,12 +306,12 @@ const ASK=["Что бы вы начали, если бы не боялись в�
 const MOON=[["Новолуние","время задумывать новое и начинать без шума"],["Растущий серп","пора делать первые шаги"],["Первая четверть","время решений и действий"],["Растущая луна","сил прибавляется — доводите начатое"],["Полнолуние","чувства на пике, не рубите с плеча"],["Убывающая луна","время делиться и благодарить"],["Последняя четверть","отпускайте лишнее"],["Убывающий серп","отдых и подведение итогов"]];
 const NUM=["","начинания и самостоятельность","сотрудничество и терпение","общение и творчество","порядок и труд","перемены и свобода","забота и дом","размышления и учёба","деньги и влияние","завершения и щедрость"];
 const SPREADS={
-  month:{name:"Мой месяц",desc:"Четыре недели текущего месяца и совет. Повторный просмотр бесплатный",pos:[["Первая неделя",3],["Вторая неделя",7],["Третья неделя",3],["Четвёртая неделя",7],["Совет месяца",5]]},
-  time:{name:"Три карты",desc:"Прошлое, настоящее и будущее вашего вопроса",pos:[["Прошлое",4],["Настоящее",9],["Будущее",5]]},
-  love:{name:"Отношения",desc:"Что между вами сейчас, к чему всё идёт и совет",pos:[["Отношения сейчас",6],["К чему всё идёт",5],["Совет",7]]},
-  work:{name:"Работа и деньги",desc:"Дела сейчас, к чему всё идёт и совет",pos:[["Дела сейчас",10],["К чему всё идёт",5],["Совет",7]]},
-  choice:{name:"Выбор",desc:"Куда ведёт первый вариант, куда второй — и совет",pos:[["Первый вариант",5],["Второй вариант",5],["Совет",7]]},
-  minor:{name:"Младшие арканы",desc:"Три карты о повседневном: что происходит, что делать, чего ждать",pos:[["Что происходит",1],["Что делать",1],["Чего ждать",1]],minor:1},
+  month:{name:"Мой месяц",desc:"Четыре недели текущего месяца и главный вопрос. Повторный просмотр бесплатный",pos:[["Первая неделя",3],["Вторая неделя",7],["Третья неделя",3],["Четвёртая неделя",7],["Вопрос месяца",5]]},
+  time:{name:"Три карты",desc:"Что привело вас сюда, где вы сейчас и какой шаг попробовать",pos:[["Прошлое",4],["Настоящее",9],["Возможный следующий шаг",5]]},
+  love:{name:"Отношения",desc:"Что происходит между вами, как начать разговор и что можно сделать вдвоём",pos:[["Отношения сейчас",6],["Как начать разговор",5],["Что попробовать",7]]},
+  work:{name:"Работа и деньги",desc:"Рабочая ситуация, условия и скрытые затраты, вопрос для проверки",pos:[["Дела сейчас",10],["Условия и затраты",5],["Что проверить",7]]},
+  choice:{name:"Выбор",desc:"Два варианта, вопросы к каждому и способ проверить выбор",pos:[["Первый вариант",5],["Второй вариант",5],["Совет",7]]},
+  minor:{name:"Младшие арканы",desc:"Три карты о повседневном: ситуация, действие и признак перемен",pos:[["Что происходит",1],["Что делать",1],["Что заметить",1]],minor:1},
   week:{name:"Неделя",desc:"Семь карт: по одной на каждый из ближайших дней",pos:null}
 };
 const REWARDS=[[7,1],[14,1],[30,2]];  // дней подряд -> раскладов в подарок
@@ -556,7 +565,7 @@ function minorDay(){
     if(fresh.length&&S.seen===today())setTimeout(()=>toast("Младший аркан в коллекции: "+mName(k)),5200)}
   return `<div class="sec"><div class="lb">Карта-подсказка: младший аркан</div>
     <div class="birth" style="margin:10px 0 6px"><div id="mday" data-k="${k}" style="cursor:pointer">${mCardHTML(k,"sm static",true)}</div>
-    <div><h3 style="margin:0">${mName(k)}</h3><p class="keys" style="margin:2px 0 0">${MN[k][0]}</p></div></div><p>${MN[k][1]}</p></div>`}
+    <div><h3 style="margin:0">${mName(k)}</h3><p class="keys" style="margin:2px 0 0">${MN[k][0]}</p></div></div><p>${MN[k][1]}</p>${readingDetails("Как применить подсказку",minorPractice[k][0]+" "+minorPractice[k][1])}</div>`}
 function streakLine(){
   const st=S.st||1, next=REWARDS.find(r=>r[0]>st&&!S.rw.includes(r[0]));
   if(!next)return `<p class="small mute">${st} ${plural(st,"день","дня","дней")} подряд. Все подарки за серию собраны.</p>`;
@@ -567,15 +576,15 @@ function streakLine(){
 function dayText(i){const c=C[i], m=moon(), n=dayNumber(), r=S.rt[today()];
   const z=mySign(), power=z!=null&&Z[z][2]===i, rev=dayRev();
   return `<h1>${c[0]}${rev?", перевёрнутая":""}</h1><p class="keys">${c[2]}</p><p class="small mute">${ASTRO[i]}</p>
-    ${rev?`<p class="small" style="color:var(--ochre)">Карта пришла перевёрнутой — это бывает редко. Её смысл обращён внутрь или проявляется с помехами.</p>`:""}
-    ${power?`<p style="color:var(--ochre)">Выпал аркан вашего знака — сегодня ваш день силы.</p>`:""}
-    ${sec("Ваш день",rev?REV[i]:c[3])}${sec("Совет",c[7])}
+    ${rev?`<p class="small" style="color:var(--ochre)">Сегодня посмотрите на привычную ситуацию с другой стороны.</p>`:""}
+    ${power?`<p style="color:var(--ochre)">Это аркан вашего знака зодиака.</p>`:""}
+    ${dailyReading(i,rev)}
     <blockquote>${AFFIRM[i]}</blockquote>
-    ${sec("Вопрос себе",ASK[i])}
+    ${readingDetails("Вопрос для размышления",ASK[i])}
     <div class="facts"><b>${m[0]}:</b> ${m[1]}.<br><b>Число дня ${n}:</b> ${NUM[n]}.</div>
     <div class="sec" style="margin-top:14px"><div class="lb">Вечером отметьте, совпала ли карта с вашим днём</div>
       <div class="seg" id="rate">${[["Да",2],["Отчасти",1],["Нет",0]].map(([t,v])=>`<button data-r="${v}" class="${r===v?"on":""}">${t}</button>`).join("")}</div></div>
-    ${noteBox(today())}
+    ${noteBox(today(),i)}
     ${minorDay()}
     <div class="sec">${streakLine()}</div>
     <button class="btn" id="goSpread">Сделать расклад на вопрос</button>
@@ -614,7 +623,7 @@ function renderSpreads(){
   });
   const b=$("buyPro");if(b)b.onclick=()=>buy("pro",()=>{toast("Безлимит подключён");renderSpreads()});
 }
-function weekPos(){const out=[];for(let d=1;d<=7;d++){const x=new Date(Date.now()+d*864e5);
+function weekPos(anchor=today()){const out=[];for(let d=1;d<=7;d++){const x=new Date(shiftDate(anchor,d)+"T12:00:00");
   const s=x.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});out.push([s[0].toUpperCase()+s.slice(1),3])}return out}
 function monthCards(){
   const pool=C.map((_,i)=>i),ids=[];
@@ -631,7 +640,7 @@ function runSpread(k,replay=false){
     if(k==="month")S.month=today().slice(0,7);
     S.h.unshift([today(),k,...ids]);if(M)collectM(ids);else collect(ids);save()
   }
-  app.innerHTML=`<h1>${sp.name}</h1><p class="mute it">Открывайте карты по очереди, слева направо</p>
+  app.innerHTML=`<h1>${sp.name}</h1><p>${spreadGuide[k][0]}</p><p class="mute it">Открывайте карты по очереди, слева направо</p>
     <div class="cards n${n===5?3:n}">${ids.map((i,x)=>`<div>${M?mCardHTML(i,"sm",false):cardHTML(i,n>3?"xs":"sm",false)}<div class="lbl">${n>3?pos[x][0].split(",")[0]:pos[x][0]}</div></div>`).join("")}</div>
     <div id="out"></div><button class="btn ghost" id="back" style="margin-top:18px">К раскладам</button>`;
   $("back").onclick=()=>go("spreads");
@@ -641,22 +650,19 @@ function runSpread(k,replay=false){
     if(x>0&&!fl[x-1].classList.contains("open"))return toast("Сначала откройте предыдущую карту");
     f.classList.add("open");haptic();
     const c=M?[mName(ids[x]),MN[ids[x]][1]]:C[ids[x]];
-    let txt=c[pos[x][1]];
-    if(k==="month")txt=txt.replace(/Сегодня/g,"В этот период").replace(/сегодня/g,"в этот период");
-    if(k==="week")txt=txt.replace(/Сегодня/g,"В этот день").replace(/сегодня/g,"в этот день");
+    const txt=positionText(k,x,ids[x]);
     setTimeout(()=>{if(!out.isConnected)return;out.insertAdjacentHTML("beforeend",sec(pos[x][0],txt,c[0]));
-      if(x===n-1)out.insertAdjacentHTML("beforeend",`<p class="small mute" style="margin-top:12px">Расклад сохранён в разделе «Профиль».</p>`)},650);
+      if(x===n-1)out.insertAdjacentHTML("beforeend",sec("Как связать карты",spreadEnding(k,ids))+`<p class="small mute" style="margin-top:12px">Перечитать расклад можно в дневнике профиля.</p>`)},650);
   });
 }
 function runYN(){
   syncActivity("yn");
   backBtn("spreads");hit("yn");goal("spread_start",{kind:"yn"});const i=draw(1)[0], c=C[i];S.yn=today();S.h.unshift([today(),"yn",i]);collect([i]);save();
-  const ans={y:"Да",n:"Скорее нет",m:"Пока неясно"}[c[8]];
-  app.innerHTML=`<h1>Да или нет</h1><p class="mute it">Задайте вопрос и нажмите на карту</p>${cardHTML(i,"",false)}<div id="out"></div>
+    app.innerHTML=`<h1>Да или нет</h1><p class="mute it">Задайте вопрос и нажмите на карту</p>${cardHTML(i,"",false)}<div id="out"></div>
     <button class="btn ghost" id="back">К раскладам</button>`;
   $("back").onclick=()=>go("spreads");
   app.querySelector(".flip").onclick=function(){if(this.classList.contains("open"))return;this.classList.add("open");haptic("heavy");
-    setTimeout(()=>{$("out").innerHTML=`<div class="yn">${ans}</div><h2 style="margin-top:2px">${c[0]}</h2><p class="keys">${c[2]}</p>${sec("Почему",c[9])}${sec("Совет",c[7])}`},700)};
+    const out=$("out");setTimeout(()=>{if(out.isConnected)out.innerHTML=answerText(i)},700)};
 }
 
 // ---------- оплата ----------
@@ -754,7 +760,7 @@ function renderMCard(k,from){
   const prev=(k+55)%56, next=(k+1)%56;
   app.innerHTML=`${c?mCardHTML(k,"static",true):mCardHTML(k,"dim",false)}<h1>${mName(k)}</h1><p class="keys">${MN[k][0]}</p>
     <p class="small mute">${MSN[su]} — ${MSD[su]}.${c?" Выпадала вам "+c+" "+plural(c,"раз","раза","раз")+".":""}</p>
-    ${c?sec("Значение",MN[k][1]):`<p>Эта карта вам ещё не выпадала. Её значение откроется, когда она придёт картой-подсказкой или в раскладе.</p>`}
+    ${c?sec("Значение",MN[k][1])+sec("На практике",minorPractice[k][0])+sec("Вопрос к себе",minorPractice[k][1]):`<p>Эта карта вам ещё не выпадала. Её значение откроется, когда она придёт картой-подсказкой или в раскладе.</p>`}
     <div style="display:flex;gap:10px"><button class="btn ghost" id="prev">${mName(prev)}</button><button class="btn ghost" id="next">${mName(next)}</button></div>
     <button class="btn" id="back">${from==="day"?"К карте дня":"Вся коллекция"}</button>`;
   $("prev").onclick=()=>renderMCard(prev,from);$("next").onclick=()=>renderMCard(next,from);
@@ -784,9 +790,9 @@ function renderCard(i,from){
     <p>Эта карта вам ещё не выпадала. Её значения откроются, когда она придёт в карте дня или в раскладе.</p>${nav}`;
   else app.innerHTML=`${cardHTML(i,"static "+(k>=7?"t3":k>=3?"t2":""),true)}<h1>${c[0]}</h1><p class="keys">${c[2]}</p><p class="small mute">${ASTRO[i]}. Выпадала вам ${k} ${plural(k,"раз","раза","раз")}</p>
     <blockquote>${AFFIRM[i]}</blockquote>
-    ${sec("В ситуации",c[9])}${sec("В любви",c[6])}${sec("В работе и деньгах",c[10])}${sec("Совет карты",c[7])}
+    ${sec("Пример из жизни",readings[i].scene)}${sec("В отношениях",readings[i].love)}${sec("В работе",readings[i].work)}${sec("Совет карты",readings[i].step)}${sec("Для дневника",readings[i].evening)}
     ${sec("На вопрос «да или нет»",{y:"Да.",n:"Скорее нет.",m:"Пока неясно."}[c[8]])}
-    ${sec("Перевёрнутая",S.v[i]?REV[i]:"Перевёрнутая версия вам ещё не выпадала. Её значение откроется, когда карта придёт перевёрнутой в карте дня.")}
+    ${sec("Перевёрнутая",S.v[i]?readings[i].shadow:"Перевёрнутая версия вам ещё не выпадала. Её значение откроется, когда карта придёт перевёрнутой в карте дня.")}
     ${sec("Символика",SYM[i])}${nav}`;
   $("prev").onclick=()=>renderCard((i+21)%22);$("next").onclick=()=>renderCard((i+1)%22);$("back").onclick=()=>go("deck");
   window.scrollTo(0,0);
@@ -798,10 +804,10 @@ const noteKey="arkan_notes_"+uid;
 function notes(){
   try{return JSON.parse(localStorage.getItem(noteKey)||"{}")}catch(e){return null}
 }
-function noteBox(date){
+function noteBox(date,i){
   const n=notes();
   if(!n)return '<p>Заметки недоступны. Проверьте доступ к памяти устройства.</p>';
-  return `<div class="sec journal"><label class="lb" for="memo">Чем запомнился день?</label>
+  return `<div class="sec journal"><label class="lb" for="memo">${readings[i].evening}</label>
     <textarea id="memo" rows="3" maxlength="800" data-date="${date}" placeholder="Одна мысль, встреча или деталь…">${esc(n[date]?.text||"")}</textarea>
     <small class="mute" id="memoStatus" role="status">Только на этом устройстве · автосохранение</small></div>`;
 }
@@ -845,7 +851,7 @@ function showWeek(anchor=today()){
   for(const b of buttons)b.onclick=()=>{
     for(const x of buttons)x.classList.toggle("picked",x===b);
     const date=b.dataset.date,e=cards[date],c=C[e[2]];
-    $("weekCard").innerHTML=`<div class="birth" style="margin-top:16px">${cardHTML(e[2],"sm static",true)}<div><b>${c[0]}${e[3]?", перевёрнутая":""}</b><p class="small">${ASK[e[2]]}</p></div></div>${noteBox(date)}`;
+    $("weekCard").innerHTML=`<div class="birth" style="margin-top:16px">${cardHTML(e[2],"sm static"+(e[3]?" rev":""),true)}<div><b>${c[0]}${e[3]?", перевёрнутая":""}</b><p class="small">${e[3]?readings[e[2]].shadow:readings[e[2]].step}</p></div></div>${noteBox(date,e[2])}`;
     bindNote();
   };
   if(buttons.length)buttons[buttons.length-1].click();
@@ -883,11 +889,12 @@ function renderMe(){
     <div class="prizes">${REWARDS.map(([days,num])=>`<span class="${S.rw.includes(days)?"earned":""}">${days} дней<small>${S.rw.includes(days)?"✓ Получено":num===1?"1 расклад":"2 расклада"}</small></span>`).join("")}</div>
     <h2>Моя неделя</h2><div class="sec" id="weekJournal"></div>
     <p class="small mute">Чтобы получать напоминания в 20:00 МСК, отправьте боту /evening. Отключить их можно командой /quiet.</p>
-    <h2>Дневник</h2>${S.h.length?S.h.map(e=>`<div class="hist"><small>${fmtDate(e[0])}, ${(T[e[1]]||"").toLowerCase()}${e[1]==="d"&&S.rt[e[0]]!==undefined?", "+R[S.rt[e[0]]]:""}</small>${e[1]==="d"?C[e[2]][0]+(e[3]?", перевёрнутая":""):e.slice(2).map(i=>e[1]==="minor"?mName(i):C[i][0]).join(", ")}</div>`).join(""):`<p class="mute">Здесь появятся ваши карты и расклады.</p><button class="btn" id="g">Открыть карту дня</button>`}
+    <h2>Дневник</h2>${S.h.length?S.h.map((e,j)=>`<div class="hist"><small>${fmtDate(e[0])}, ${(T[e[1]]||"").toLowerCase()}${e[1]==="d"&&S.rt[e[0]]!==undefined?", "+R[S.rt[e[0]]]:""}</small>${e[1]==="d"?C[e[2]][0]+(e[3]?", перевёрнутая":""):e.slice(2).map(i=>e[1]==="minor"?mName(i):C[i][0]).join(", ")}${e[1]==="d"?"":`<button class="reread" data-history="${j}">Перечитать расклад →</button>`}</div>`).join(""):`<p class="mute">Здесь появятся ваши карты и расклады.</p><button class="btn" id="g">Открыть карту дня</button>`}
     <p class="foot">Хранятся последние 40 записей. Приложение создано для развлечения; толкования не являются советом по здоровью, финансам и праву.</p>`;
   $("theme").onclick=()=>{S.dark=!S.dark;appearance();save();renderMe()};
   $("audioSwitch").onclick=()=>{music();$("audioSwitch").textContent=sound?"Выключить музыку":"Включить музыку"};
   $("shop").onclick=boutique;$("wheel").onclick=fortune;$("toTasks").onclick=()=>go("day");
+  app.querySelectorAll("[data-history]").forEach(b=>b.onclick=()=>historyReading(S.h[+b.dataset.history]));
   $("walletHome").onclick=openRewards;
   showWeek();
   const g=$("g");if(g)g.onclick=()=>go("day");
